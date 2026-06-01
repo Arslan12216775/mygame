@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Model Catalog</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f0f1a; color: #e0e0e0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.container { max-width: 900px; width: 100%; padding: 40px 20px; }
+h1 { font-size: 32px; color: #fff; margin-bottom: 8px; text-align: center; }
+.subtitle { color: #8888aa; text-align: center; margin-bottom: 40px; font-size: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.card { background: #16162a; border: 1px solid #2a2a4a; border-radius: 12px; padding: 24px 20px; text-decoration: none; color: #e0e0e0; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.card:hover { border-color: #5555cc; background: #1e1e3a; transform: translateY(-2px); }
+.card .icon { font-size: 40px; margin-bottom: 12px; }
+.card .title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.card .count { font-size: 13px; color: #6666aa; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>3D Model Catalog</h1>
+    <p class="subtitle">Select a kit to browse and view 3D models</p>
+    <div class="grid">
+        <a href="car-kit.html" class="card">
+            <div class="icon">🚗</div>
+            <div class="title">Car Kit</div>
+            <div class="count">50 models</div>
+        </a>
+        <a href="city-kit-suburban.html" class="card">
+            <div class="icon">🏘️</div>
+            <div class="title">City Kit - Suburban</div>
+            <div class="count">40 models</div>
+        </a>
+        <a href="fantasy-town-kit.html" class="card">
+            <div class="icon">🏰</div>
+            <div class="title">Fantasy Town Kit</div>
+            <div class="count">167 models</div>
+        </a>
+        <a href="minigolf-kit.html" class="card">
+            <div class="icon">⛳</div>
+            <div class="title">Mini Golf Kit</div>
+            <div class="count">126 models</div>
+        </a>
+    </div>
+    <p style="text-align:center;margin-top:40px;font-size:12px;color:#444466;">
+        Use <strong>Arrow keys</strong> to navigate models &bull; <strong>Drag</strong> to rotate &bull; <strong>Scroll</strong> to zoom
+    </p>
+    <p style="text-align:center;margin-top:16px;">
+        <a href="help.html" style="color:#6666aa;text-decoration:none;font-size:13px;">📖 Инструкция по использованию</a>
+    </p>
+</div>
+</body>
+</html>

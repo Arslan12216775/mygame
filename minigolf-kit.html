@@ -1,0 +1,243 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Golf Kit - 3D Catalog</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f0f1a; color: #e0e0e0; display: flex; height: 100vh; overflow: hidden; }
+#sidebar { width: 320px; min-width: 320px; background: #16162a; display: flex; flex-direction: column; border-right: 1px solid #2a2a4a; }
+#sidebar-header { padding: 20px; border-bottom: 1px solid #2a2a4a; }
+#sidebar-header h1 { font-size: 18px; color: #fff; margin-bottom: 4px; }
+#sidebar-header span { font-size: 13px; color: #8888aa; }
+#search-box { margin: 12px 16px; padding: 8px 12px; background: #1e1e3a; border: 1px solid #2a2a4a; border-radius: 6px; color: #e0e0e0; font-size: 13px; outline: none; }
+#search-box:focus { border-color: #5555cc; }
+#model-list { flex: 1; overflow-y: auto; padding: 8px; }
+#model-list::-webkit-scrollbar { width: 6px; }
+#model-list::-webkit-scrollbar-track { background: transparent; }
+#model-list::-webkit-scrollbar-thumb { background: #3a3a5a; border-radius: 3px; }
+.model-item { display: flex; align-items: center; padding: 8px 12px; margin: 2px 0; border-radius: 6px; cursor: pointer; transition: background 0.15s; font-size: 13px; gap: 10px; }
+.model-item:hover { background: #1e1e3a; }
+.model-item.active { background: #2a2a5a; color: #fff; }
+.model-item .num { color: #6666aa; font-size: 11px; min-width: 28px; text-align: right; }
+.model-item .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#viewport { flex: 1; position: relative; }
+#viewport canvas { display: block; }
+#model-label { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.7); padding: 8px 20px; border-radius: 8px; font-size: 14px; pointer-events: none; backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.1); }
+#model-label .num { color: #8888cc; margin-right: 8px; }
+.loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #8888aa; font-size: 14px; }
+@media (max-width: 768px) {
+    #sidebar { width: 100%; min-width: unset; max-height: 40vh; border-right: none; border-bottom: 1px solid #2a2a4a; }
+    body { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<div id="sidebar">
+    <div id="sidebar-header">
+        <h1>Mini Golf Kit</h1>
+        <span id="model-count">126 models</span>
+    </div>
+    <input id="search-box" type="text" placeholder="Search models...">
+    <div id="model-list"></div>
+</div>
+<div id="viewport">
+    <div class="loading">Select a model to view</div>
+    <div id="model-label"></div>
+</div>
+
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const MODELS = [{"file":"/kenney_minigolf-kit/Models/GLB format/ball-blue.glb","name":"ball-blue"},{"file":"/kenney_minigolf-kit/Models/GLB format/ball-green.glb","name":"ball-green"},{"file":"/kenney_minigolf-kit/Models/GLB format/ball-red.glb","name":"ball-red"},{"file":"/kenney_minigolf-kit/Models/GLB format/block.glb","name":"block"},{"file":"/kenney_minigolf-kit/Models/GLB format/block-borders.glb","name":"block-borders"},{"file":"/kenney_minigolf-kit/Models/GLB format/bump.glb","name":"bump"},{"file":"/kenney_minigolf-kit/Models/GLB format/bump-down.glb","name":"bump-down"},{"file":"/kenney_minigolf-kit/Models/GLB format/bump-down-walls.glb","name":"bump-down-walls"},{"file":"/kenney_minigolf-kit/Models/GLB format/bump-walls.glb","name":"bump-walls"},{"file":"/kenney_minigolf-kit/Models/GLB format/castle.glb","name":"castle"},{"file":"/kenney_minigolf-kit/Models/GLB format/club-blue.glb","name":"club-blue"},{"file":"/kenney_minigolf-kit/Models/GLB format/club-green.glb","name":"club-green"},{"file":"/kenney_minigolf-kit/Models/GLB format/club-red.glb","name":"club-red"},{"file":"/kenney_minigolf-kit/Models/GLB format/corner.glb","name":"corner"},{"file":"/kenney_minigolf-kit/Models/GLB format/crest.glb","name":"crest"},{"file":"/kenney_minigolf-kit/Models/GLB format/end.glb","name":"end"},{"file":"/kenney_minigolf-kit/Models/GLB format/flag-blue.glb","name":"flag-blue"},{"file":"/kenney_minigolf-kit/Models/GLB format/flag-green.glb","name":"flag-green"},{"file":"/kenney_minigolf-kit/Models/GLB format/flag-large-blue.glb","name":"flag-large-blue"},{"file":"/kenney_minigolf-kit/Models/GLB format/flag-large-green.glb","name":"flag-large-green"},{"file":"/kenney_minigolf-kit/Models/GLB format/flag-large-red.glb","name":"flag-large-red"},{"file":"/kenney_minigolf-kit/Models/GLB format/flag-red.glb","name":"flag-red"},{"file":"/kenney_minigolf-kit/Models/GLB format/gap.glb","name":"gap"},{"file":"/kenney_minigolf-kit/Models/GLB format/hill-corner.glb","name":"hill-corner"},{"file":"/kenney_minigolf-kit/Models/GLB format/hill-round.glb","name":"hill-round"},{"file":"/kenney_minigolf-kit/Models/GLB format/hill-square.glb","name":"hill-square"},{"file":"/kenney_minigolf-kit/Models/GLB format/hole-open.glb","name":"hole-open"},{"file":"/kenney_minigolf-kit/Models/GLB format/hole-round.glb","name":"hole-round"},{"file":"/kenney_minigolf-kit/Models/GLB format/hole-square.glb","name":"hole-square"},{"file":"/kenney_minigolf-kit/Models/GLB format/inner-corner.glb","name":"inner-corner"},{"file":"/kenney_minigolf-kit/Models/GLB format/narrow-block.glb","name":"narrow-block"},{"file":"/kenney_minigolf-kit/Models/GLB format/narrow-round.glb","name":"narrow-round"},{"file":"/kenney_minigolf-kit/Models/GLB format/narrow-square.glb","name":"narrow-square"},{"file":"/kenney_minigolf-kit/Models/GLB format/obstacle-block.glb","name":"obstacle-block"},{"file":"/kenney_minigolf-kit/Models/GLB format/obstacle-diamond.glb","name":"obstacle-diamond"},{"file":"/kenney_minigolf-kit/Models/GLB format/obstacle-triangle.glb","name":"obstacle-triangle"},{"file":"/kenney_minigolf-kit/Models/GLB format/open.glb","name":"open"},{"file":"/kenney_minigolf-kit/Models/GLB format/ramp.glb","name":"ramp"},{"file":"/kenney_minigolf-kit/Models/GLB format/ramp-high.glb","name":"ramp-high"},{"file":"/kenney_minigolf-kit/Models/GLB format/ramp-large.glb","name":"ramp-large"},{"file":"/kenney_minigolf-kit/Models/GLB format/ramp-large-side.glb","name":"ramp-large-side"},{"file":"/kenney_minigolf-kit/Models/GLB format/ramp-low.glb","name":"ramp-low"},{"file":"/kenney_minigolf-kit/Models/GLB format/ramp-medium.glb","name":"ramp-medium"},{"file":"/kenney_minigolf-kit/Models/GLB format/ramp-sharp.glb","name":"ramp-sharp"},{"file":"/kenney_minigolf-kit/Models/GLB format/ramp-side.glb","name":"ramp-side"},{"file":"/kenney_minigolf-kit/Models/GLB format/ramp-square.glb","name":"ramp-square"},{"file":"/kenney_minigolf-kit/Models/GLB format/round-corner-a.glb","name":"round-corner-a"},{"file":"/kenney_minigolf-kit/Models/GLB format/round-corner-b.glb","name":"round-corner-b"},{"file":"/kenney_minigolf-kit/Models/GLB format/round-corner-c.glb","name":"round-corner-c"},{"file":"/kenney_minigolf-kit/Models/GLB format/round-large-corner.glb","name":"round-large-corner"},{"file":"/kenney_minigolf-kit/Models/GLB format/round-large-corner-open.glb","name":"round-large-corner-open"},{"file":"/kenney_minigolf-kit/Models/GLB format/side.glb","name":"side"},{"file":"/kenney_minigolf-kit/Models/GLB format/skew-corner.glb","name":"skew-corner"},{"file":"/kenney_minigolf-kit/Models/GLB format/skew-large-corner.glb","name":"skew-large-corner"},{"file":"/kenney_minigolf-kit/Models/GLB format/skew-large-corner-open.glb","name":"skew-large-corner-open"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave.glb","name":"spline-concave"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-cap-back.glb","name":"spline-concave-cap-back"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-cap-front.glb","name":"spline-concave-cap-front"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-corner-large.glb","name":"spline-concave-corner-large"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-corner-large-ramp.glb","name":"spline-concave-corner-large-ramp"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-corner-small.glb","name":"spline-concave-corner-small"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-corner-small-ramp.glb","name":"spline-concave-corner-small-ramp"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-curve.glb","name":"spline-concave-curve"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-looping.glb","name":"spline-concave-looping"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-straight.glb","name":"spline-concave-straight"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-straight-bend.glb","name":"spline-concave-straight-bend"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-straight-bend-large.glb","name":"spline-concave-straight-bend-large"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-straight-bump-down.glb","name":"spline-concave-straight-bump-down"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-straight-bump-up.glb","name":"spline-concave-straight-bump-up"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-straight-hill-beginning.glb","name":"spline-concave-straight-hill-beginning"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-straight-hill-complete.glb","name":"spline-concave-straight-hill-complete"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-straight-hill-complete-half.glb","name":"spline-concave-straight-hill-complete-half"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-straight-hill-end.glb","name":"spline-concave-straight-hill-end"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-straight-skew-left.glb","name":"spline-concave-straight-skew-left"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-straight-skew-left-side.glb","name":"spline-concave-straight-skew-left-side"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-straight-skew-right.glb","name":"spline-concave-straight-skew-right"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-concave-straight-skew-right-side.glb","name":"spline-concave-straight-skew-right-side"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default.glb","name":"spline-default"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-cap-back.glb","name":"spline-default-cap-back"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-cap-front.glb","name":"spline-default-cap-front"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-corner-large.glb","name":"spline-default-corner-large"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-corner-large-ramp.glb","name":"spline-default-corner-large-ramp"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-corner-small.glb","name":"spline-default-corner-small"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-corner-small-ramp.glb","name":"spline-default-corner-small-ramp"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-curve.glb","name":"spline-default-curve"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-looping.glb","name":"spline-default-looping"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-straight.glb","name":"spline-default-straight"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-straight-bend.glb","name":"spline-default-straight-bend"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-straight-bend-large.glb","name":"spline-default-straight-bend-large"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-straight-bump-down.glb","name":"spline-default-straight-bump-down"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-straight-bump-up.glb","name":"spline-default-straight-bump-up"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-straight-hill-beginning.glb","name":"spline-default-straight-hill-beginning"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-straight-hill-complete.glb","name":"spline-default-straight-hill-complete"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-straight-hill-complete-half.glb","name":"spline-default-straight-hill-complete-half"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-straight-hill-end.glb","name":"spline-default-straight-hill-end"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-straight-skew-left.glb","name":"spline-default-straight-skew-left"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-straight-skew-left-side.glb","name":"spline-default-straight-skew-left-side"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-straight-skew-right.glb","name":"spline-default-straight-skew-right"},{"file":"/kenney_minigolf-kit/Models/GLB format/spline-default-straight-skew-right-side.glb","name":"spline-default-straight-skew-right-side"},{"file":"/kenney_minigolf-kit/Models/GLB format/split.glb","name":"split"},{"file":"/kenney_minigolf-kit/Models/GLB format/split-start.glb","name":"split-start"},{"file":"/kenney_minigolf-kit/Models/GLB format/split-t.glb","name":"split-t"},{"file":"/kenney_minigolf-kit/Models/GLB format/split-walls-to-open.glb","name":"split-walls-to-open"},{"file":"/kenney_minigolf-kit/Models/GLB format/square-corner-a.glb","name":"square-corner-a"},{"file":"/kenney_minigolf-kit/Models/GLB format/start.glb","name":"start"},{"file":"/kenney_minigolf-kit/Models/GLB format/straight.glb","name":"straight"},{"file":"/kenney_minigolf-kit/Models/GLB format/structure-gate.glb","name":"structure-gate"},{"file":"/kenney_minigolf-kit/Models/GLB format/structure-gate-building.glb","name":"structure-gate-building"},{"file":"/kenney_minigolf-kit/Models/GLB format/structure-gates.glb","name":"structure-gates"},{"file":"/kenney_minigolf-kit/Models/GLB format/structure-gate-wide.glb","name":"structure-gate-wide"},{"file":"/kenney_minigolf-kit/Models/GLB format/structure-windmill.glb","name":"structure-windmill"},{"file":"/kenney_minigolf-kit/Models/GLB format/support.glb","name":"support"},{"file":"/kenney_minigolf-kit/Models/GLB format/support-bottom.glb","name":"support-bottom"},{"file":"/kenney_minigolf-kit/Models/GLB format/support-low.glb","name":"support-low"},{"file":"/kenney_minigolf-kit/Models/GLB format/support-low-bottom.glb","name":"support-low-bottom"},{"file":"/kenney_minigolf-kit/Models/GLB format/supports.glb","name":"supports"},{"file":"/kenney_minigolf-kit/Models/GLB format/supports-bottom.glb","name":"supports-bottom"},{"file":"/kenney_minigolf-kit/Models/GLB format/supports-low.glb","name":"supports-low"},{"file":"/kenney_minigolf-kit/Models/GLB format/supports-low-bottom.glb","name":"supports-low-bottom"},{"file":"/kenney_minigolf-kit/Models/GLB format/tunnel-double.glb","name":"tunnel-double"},{"file":"/kenney_minigolf-kit/Models/GLB format/tunnel-narrow.glb","name":"tunnel-narrow"},{"file":"/kenney_minigolf-kit/Models/GLB format/tunnel-wide.glb","name":"tunnel-wide"},{"file":"/kenney_minigolf-kit/Models/GLB format/wall-left.glb","name":"wall-left"},{"file":"/kenney_minigolf-kit/Models/GLB format/wall-right.glb","name":"wall-right"},{"file":"/kenney_minigolf-kit/Models/GLB format/walls-to-open.glb","name":"walls-to-open"},{"file":"/kenney_minigolf-kit/Models/GLB format/windmill.glb","name":"windmill"}];
+
+let currentIndex = -1;
+let scene, camera, renderer, controls, loader;
+let currentModelGroup = null;
+let animationId = null;
+
+const viewport = document.getElementById('viewport');
+const modelList = document.getElementById('model-list');
+const searchBox = document.getElementById('search-box');
+const modelLabel = document.getElementById('model-label');
+
+function init() {
+    const w = viewport.clientWidth;
+    const h = viewport.clientHeight;
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x1a1a2e);
+
+    camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+    camera.position.set(0, 2, 5);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(w, h);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+    viewport.insertBefore(renderer.domElement, viewport.firstChild);
+
+    controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 3;
+    controls.minDistance = 1;
+    controls.maxDistance = 20;
+    controls.target.set(0, 0, 0);
+
+    loader = new GLTFLoader();
+
+    const ambient = new THREE.AmbientLight(0x404060, 0.6);
+    scene.add(ambient);
+
+    const hemi = new THREE.HemisphereLight(0x8888ff, 0x444422, 0.8);
+    scene.add(hemi);
+
+    const key = new THREE.DirectionalLight(0xffffff, 1.5);
+    key.position.set(5, 8, 6);
+    scene.add(key);
+
+    const fill = new THREE.DirectionalLight(0xffaa88, 0.6);
+    fill.position.set(-4, 2, -3);
+    scene.add(fill);
+
+    const rim = new THREE.DirectionalLight(0x88aaff, 0.4);
+    rim.position.set(-2, 1, -5);
+    scene.add(rim);
+
+    const grid = new THREE.GridHelper(10, 20, 0x4444aa, 0x3333aa);
+    grid.position.y = -1;
+    scene.add(grid);
+
+    MODELS.forEach((m, i) => {
+        const div = document.createElement('div');
+        div.className = 'model-item';
+        div.dataset.index = i;
+        div.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="name">' + m.name + '</span>';
+        div.addEventListener('click', () => loadModel(i));
+        modelList.appendChild(div);
+    });
+
+    searchBox.addEventListener('input', () => {
+        const q = searchBox.value.toLowerCase();
+        document.querySelectorAll('.model-item').forEach(el => {
+            const name = el.querySelector('.name').textContent.toLowerCase();
+            el.style.display = name.includes(q) ? 'flex' : 'none';
+        });
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            const next = Math.min(currentIndex + 1, MODELS.length - 1);
+            if (next !== currentIndex) loadModel(next);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const prev = Math.max(currentIndex - 1, 0);
+            if (prev !== currentIndex) loadModel(prev);
+        }
+    });
+
+    window.addEventListener('resize', onResize);
+
+    animate();
+}
+
+function animate() {
+    animationId = requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+}
+
+function onResize() {
+    const w = viewport.clientWidth;
+    const h = viewport.clientHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+}
+
+function loadModel(index) {
+    if (index === currentIndex && currentModelGroup) return;
+    currentIndex = index;
+
+    document.querySelectorAll('.model-item').forEach(el => el.classList.remove('active'));
+    const item = document.querySelector(`.model-item[data-index="${index}"]`);
+    if (item) {
+        item.classList.add('active');
+        item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    const model = MODELS[index];
+    modelLabel.innerHTML = '<span class="num">#' + (index + 1) + '</span>' + model.name;
+
+    if (currentModelGroup) {
+        scene.remove(currentModelGroup);
+        currentModelGroup = null;
+    }
+
+    controls.autoRotate = false;
+
+    loader.load(
+        model.file,
+        (gltf) => {
+            const group = gltf.scene;
+
+            const box = new THREE.Box3().setFromObject(group);
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+            const maxDim = Math.max(size.x, size.y, size.z);
+
+            group.position.sub(center);
+
+            const targetSize = 2.5;
+            if (maxDim > 0.01) {
+                const scale = targetSize / maxDim;
+                group.scale.setScalar(scale);
+            }
+
+            group.traverse((node) => {
+                if (node.isMesh) {
+                    node.castShadow = true;
+                    node.receiveShadow = true;
+                }
+            });
+
+            currentModelGroup = group;
+            scene.add(group);
+
+            controls.target.set(0, 0, 0);
+            camera.position.set(0, 1.5, 4);
+            controls.update();
+
+            setTimeout(() => { controls.autoRotate = true; }, 500);
+        },
+        undefined,
+        (err) => {
+            console.error('Failed to load:', model.file, err);
+            modelLabel.textContent = 'Error loading ' + model.name;
+            setTimeout(() => { controls.autoRotate = true; }, 500);
+        }
+    );
+}
+
+init();
+if (MODELS.length > 0) {
+    setTimeout(() => loadModel(0), 100);
+}
+</script>
+</body>
+</html>

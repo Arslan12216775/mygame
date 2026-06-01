@@ -1,0 +1,243 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fantasy Town Kit - 3D Catalog</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f0f1a; color: #e0e0e0; display: flex; height: 100vh; overflow: hidden; }
+#sidebar { width: 320px; min-width: 320px; background: #16162a; display: flex; flex-direction: column; border-right: 1px solid #2a2a4a; }
+#sidebar-header { padding: 20px; border-bottom: 1px solid #2a2a4a; }
+#sidebar-header h1 { font-size: 18px; color: #fff; margin-bottom: 4px; }
+#sidebar-header span { font-size: 13px; color: #8888aa; }
+#search-box { margin: 12px 16px; padding: 8px 12px; background: #1e1e3a; border: 1px solid #2a2a4a; border-radius: 6px; color: #e0e0e0; font-size: 13px; outline: none; }
+#search-box:focus { border-color: #5555cc; }
+#model-list { flex: 1; overflow-y: auto; padding: 8px; }
+#model-list::-webkit-scrollbar { width: 6px; }
+#model-list::-webkit-scrollbar-track { background: transparent; }
+#model-list::-webkit-scrollbar-thumb { background: #3a3a5a; border-radius: 3px; }
+.model-item { display: flex; align-items: center; padding: 8px 12px; margin: 2px 0; border-radius: 6px; cursor: pointer; transition: background 0.15s; font-size: 13px; gap: 10px; }
+.model-item:hover { background: #1e1e3a; }
+.model-item.active { background: #2a2a5a; color: #fff; }
+.model-item .num { color: #6666aa; font-size: 11px; min-width: 28px; text-align: right; }
+.model-item .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#viewport { flex: 1; position: relative; }
+#viewport canvas { display: block; }
+#model-label { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.7); padding: 8px 20px; border-radius: 8px; font-size: 14px; pointer-events: none; backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.1); }
+#model-label .num { color: #8888cc; margin-right: 8px; }
+.loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #8888aa; font-size: 14px; }
+@media (max-width: 768px) {
+    #sidebar { width: 100%; min-width: unset; max-height: 40vh; border-right: none; border-bottom: 1px solid #2a2a4a; }
+    body { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<div id="sidebar">
+    <div id="sidebar-header">
+        <h1>Fantasy Town Kit</h1>
+        <span id="model-count">167 models</span>
+    </div>
+    <input id="search-box" type="text" placeholder="Search models...">
+    <div id="model-list"></div>
+</div>
+<div id="viewport">
+    <div class="loading">Select a model to view</div>
+    <div id="model-label"></div>
+</div>
+
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const MODELS = [{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/balcony-wall.glb","name":"balcony-wall"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/balcony-wall-fence.glb","name":"balcony-wall-fence"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/banner-green.glb","name":"banner-green"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/banner-red.glb","name":"banner-red"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/blade.glb","name":"blade"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/cart.glb","name":"cart"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/cart-high.glb","name":"cart-high"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/chimney.glb","name":"chimney"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/chimney-base.glb","name":"chimney-base"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/chimney-top.glb","name":"chimney-top"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/fence.glb","name":"fence"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/fence-broken.glb","name":"fence-broken"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/fence-curved.glb","name":"fence-curved"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/fence-gate.glb","name":"fence-gate"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/fountain-center.glb","name":"fountain-center"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/fountain-corner.glb","name":"fountain-corner"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/fountain-corner-inner.glb","name":"fountain-corner-inner"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/fountain-corner-inner-square.glb","name":"fountain-corner-inner-square"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/fountain-curved.glb","name":"fountain-curved"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/fountain-edge.glb","name":"fountain-edge"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/fountain-round.glb","name":"fountain-round"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/fountain-round-detail.glb","name":"fountain-round-detail"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/fountain-square.glb","name":"fountain-square"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/fountain-square-detail.glb","name":"fountain-square-detail"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/hedge.glb","name":"hedge"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/hedge-curved.glb","name":"hedge-curved"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/hedge-gate.glb","name":"hedge-gate"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/hedge-large.glb","name":"hedge-large"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/hedge-large-curved.glb","name":"hedge-large-curved"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/hedge-large-gate.glb","name":"hedge-large-gate"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/lantern.glb","name":"lantern"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/overhang.glb","name":"overhang"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/pillar-stone.glb","name":"pillar-stone"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/pillar-wood.glb","name":"pillar-wood"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/planks.glb","name":"planks"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/planks-half.glb","name":"planks-half"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/planks-opening.glb","name":"planks-opening"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/poles.glb","name":"poles"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/poles-horizontal.glb","name":"poles-horizontal"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/road.glb","name":"road"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/road-bend.glb","name":"road-bend"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/road-corner.glb","name":"road-corner"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/road-corner-inner.glb","name":"road-corner-inner"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/road-curb.glb","name":"road-curb"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/road-curb-end.glb","name":"road-curb-end"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/road-edge.glb","name":"road-edge"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/road-edge-slope.glb","name":"road-edge-slope"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/road-slope.glb","name":"road-slope"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/rock-large.glb","name":"rock-large"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/rock-small.glb","name":"rock-small"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/rock-wide.glb","name":"rock-wide"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof.glb","name":"roof"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-corner.glb","name":"roof-corner"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-corner-inner.glb","name":"roof-corner-inner"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-corner-round.glb","name":"roof-corner-round"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-flat.glb","name":"roof-flat"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-gable.glb","name":"roof-gable"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-gable-detail.glb","name":"roof-gable-detail"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-gable-end.glb","name":"roof-gable-end"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-gable-top.glb","name":"roof-gable-top"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-high.glb","name":"roof-high"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-high-corner.glb","name":"roof-high-corner"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-high-cornerinner.glb","name":"roof-high-cornerinner"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-high-corner-round.glb","name":"roof-high-corner-round"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-high-flat.glb","name":"roof-high-flat"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-high-gable.glb","name":"roof-high-gable"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-high-gable-detail.glb","name":"roof-high-gable-detail"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-high-gable-end.glb","name":"roof-high-gable-end"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-high-gable-top.glb","name":"roof-high-gable-top"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-high-left.glb","name":"roof-high-left"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-high-point.glb","name":"roof-high-point"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-high-right.glb","name":"roof-high-right"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-high-window.glb","name":"roof-high-window"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-left.glb","name":"roof-left"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-point.glb","name":"roof-point"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-right.glb","name":"roof-right"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/roof-window.glb","name":"roof-window"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/stairs-full.glb","name":"stairs-full"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/stairs-full-corner-inner.glb","name":"stairs-full-corner-inner"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/stairs-full-corner-outer.glb","name":"stairs-full-corner-outer"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/stairs-stone.glb","name":"stairs-stone"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/stairs-stone-corner.glb","name":"stairs-stone-corner"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/stairs-stone-handrail.glb","name":"stairs-stone-handrail"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/stairs-stone-round.glb","name":"stairs-stone-round"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/stairs-wide-stone.glb","name":"stairs-wide-stone"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/stairs-wide-stone-handrail.glb","name":"stairs-wide-stone-handrail"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/stairs-wide-wood.glb","name":"stairs-wide-wood"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/stairs-wide-wood-handrail.glb","name":"stairs-wide-wood-handrail"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/stairs-wood.glb","name":"stairs-wood"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/stairs-wood-handrail.glb","name":"stairs-wood-handrail"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/stall.glb","name":"stall"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/stall-bench.glb","name":"stall-bench"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/stall-green.glb","name":"stall-green"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/stall-red.glb","name":"stall-red"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/stall-stool.glb","name":"stall-stool"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/tree.glb","name":"tree"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/tree-crooked.glb","name":"tree-crooked"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/tree-high.glb","name":"tree-high"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/tree-high-crooked.glb","name":"tree-high-crooked"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/tree-high-round.glb","name":"tree-high-round"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall.glb","name":"wall"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-arch.glb","name":"wall-arch"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-arch-top.glb","name":"wall-arch-top"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-arch-top-detail.glb","name":"wall-arch-top-detail"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-block.glb","name":"wall-block"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-block-half.glb","name":"wall-block-half"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-broken.glb","name":"wall-broken"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-corner.glb","name":"wall-corner"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-corner-detail.glb","name":"wall-corner-detail"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-corner-diagonal.glb","name":"wall-corner-diagonal"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-corner-diagonal-half.glb","name":"wall-corner-diagonal-half"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-corner-edge.glb","name":"wall-corner-edge"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-curved.glb","name":"wall-curved"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-detail-cross.glb","name":"wall-detail-cross"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-detail-diagonal.glb","name":"wall-detail-diagonal"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-detail-horizontal.glb","name":"wall-detail-horizontal"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-diagonal.glb","name":"wall-diagonal"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-door.glb","name":"wall-door"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-doorway-base.glb","name":"wall-doorway-base"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-doorway-round.glb","name":"wall-doorway-round"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-doorway-square.glb","name":"wall-doorway-square"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-doorway-square-wide.glb","name":"wall-doorway-square-wide"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-doorway-square-wide-curved.glb","name":"wall-doorway-square-wide-curved"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-half.glb","name":"wall-half"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-rounded.glb","name":"wall-rounded"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-side.glb","name":"wall-side"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-slope.glb","name":"wall-slope"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-window-glass.glb","name":"wall-window-glass"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-window-round.glb","name":"wall-window-round"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-window-shutters.glb","name":"wall-window-shutters"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-window-small.glb","name":"wall-window-small"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-window-stone.glb","name":"wall-window-stone"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood.glb","name":"wall-wood"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-arch.glb","name":"wall-wood-arch"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-arch-top.glb","name":"wall-wood-arch-top"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-arch-top-detail.glb","name":"wall-wood-arch-top-detail"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-block.glb","name":"wall-wood-block"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-block-half.glb","name":"wall-wood-block-half"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-broken.glb","name":"wall-wood-broken"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-corner.glb","name":"wall-wood-corner"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-corner-diagonal.glb","name":"wall-wood-corner-diagonal"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-corner-diagonal-half.glb","name":"wall-wood-corner-diagonal-half"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-corner-edge.glb","name":"wall-wood-corner-edge"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-curved.glb","name":"wall-wood-curved"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-detail-cross.glb","name":"wall-wood-detail-cross"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-detail-diagonal.glb","name":"wall-wood-detail-diagonal"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-detail-horizontal.glb","name":"wall-wood-detail-horizontal"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-diagonal.glb","name":"wall-wood-diagonal"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-door.glb","name":"wall-wood-door"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-doorway-base.glb","name":"wall-wood-doorway-base"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-doorway-round.glb","name":"wall-wood-doorway-round"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-doorway-square.glb","name":"wall-wood-doorway-square"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-doorway-square-wide.glb","name":"wall-wood-doorway-square-wide"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-doorway-square-wide-curved.glb","name":"wall-wood-doorway-square-wide-curved"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-half.glb","name":"wall-wood-half"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-rounded.glb","name":"wall-wood-rounded"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-side.glb","name":"wall-wood-side"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-slope.glb","name":"wall-wood-slope"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-window-glass.glb","name":"wall-wood-window-glass"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-window-round.glb","name":"wall-wood-window-round"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-window-shutters.glb","name":"wall-wood-window-shutters"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-window-small.glb","name":"wall-wood-window-small"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wall-wood-window-stone.glb","name":"wall-wood-window-stone"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/watermill.glb","name":"watermill"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/watermill-wide.glb","name":"watermill-wide"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/wheel.glb","name":"wheel"},{"file":"/kenney_fantasy-town-kit_2.0/Models/GLB format/windmill.glb","name":"windmill"}];
+
+let currentIndex = -1;
+let scene, camera, renderer, controls, loader;
+let currentModelGroup = null;
+let animationId = null;
+
+const viewport = document.getElementById('viewport');
+const modelList = document.getElementById('model-list');
+const searchBox = document.getElementById('search-box');
+const modelLabel = document.getElementById('model-label');
+
+function init() {
+    const w = viewport.clientWidth;
+    const h = viewport.clientHeight;
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x1a1a2e);
+
+    camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+    camera.position.set(0, 2, 5);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(w, h);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+    viewport.insertBefore(renderer.domElement, viewport.firstChild);
+
+    controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 3;
+    controls.minDistance = 1;
+    controls.maxDistance = 20;
+    controls.target.set(0, 0, 0);
+
+    loader = new GLTFLoader();
+
+    const ambient = new THREE.AmbientLight(0x404060, 0.6);
+    scene.add(ambient);
+
+    const hemi = new THREE.HemisphereLight(0x8888ff, 0x444422, 0.8);
+    scene.add(hemi);
+
+    const key = new THREE.DirectionalLight(0xffffff, 1.5);
+    key.position.set(5, 8, 6);
+    scene.add(key);
+
+    const fill = new THREE.DirectionalLight(0xffaa88, 0.6);
+    fill.position.set(-4, 2, -3);
+    scene.add(fill);
+
+    const rim = new THREE.DirectionalLight(0x88aaff, 0.4);
+    rim.position.set(-2, 1, -5);
+    scene.add(rim);
+
+    const grid = new THREE.GridHelper(10, 20, 0x4444aa, 0x3333aa);
+    grid.position.y = -1;
+    scene.add(grid);
+
+    MODELS.forEach((m, i) => {
+        const div = document.createElement('div');
+        div.className = 'model-item';
+        div.dataset.index = i;
+        div.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="name">' + m.name + '</span>';
+        div.addEventListener('click', () => loadModel(i));
+        modelList.appendChild(div);
+    });
+
+    searchBox.addEventListener('input', () => {
+        const q = searchBox.value.toLowerCase();
+        document.querySelectorAll('.model-item').forEach(el => {
+            const name = el.querySelector('.name').textContent.toLowerCase();
+            el.style.display = name.includes(q) ? 'flex' : 'none';
+        });
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            const next = Math.min(currentIndex + 1, MODELS.length - 1);
+            if (next !== currentIndex) loadModel(next);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const prev = Math.max(currentIndex - 1, 0);
+            if (prev !== currentIndex) loadModel(prev);
+        }
+    });
+
+    window.addEventListener('resize', onResize);
+
+    animate();
+}
+
+function animate() {
+    animationId = requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+}
+
+function onResize() {
+    const w = viewport.clientWidth;
+    const h = viewport.clientHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+}
+
+function loadModel(index) {
+    if (index === currentIndex && currentModelGroup) return;
+    currentIndex = index;
+
+    document.querySelectorAll('.model-item').forEach(el => el.classList.remove('active'));
+    const item = document.querySelector(`.model-item[data-index="${index}"]`);
+    if (item) {
+        item.classList.add('active');
+        item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    const model = MODELS[index];
+    modelLabel.innerHTML = '<span class="num">#' + (index + 1) + '</span>' + model.name;
+
+    if (currentModelGroup) {
+        scene.remove(currentModelGroup);
+        currentModelGroup = null;
+    }
+
+    controls.autoRotate = false;
+
+    loader.load(
+        model.file,
+        (gltf) => {
+            const group = gltf.scene;
+
+            const box = new THREE.Box3().setFromObject(group);
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+            const maxDim = Math.max(size.x, size.y, size.z);
+
+            group.position.sub(center);
+
+            const targetSize = 2.5;
+            if (maxDim > 0.01) {
+                const scale = targetSize / maxDim;
+                group.scale.setScalar(scale);
+            }
+
+            group.traverse((node) => {
+                if (node.isMesh) {
+                    node.castShadow = true;
+                    node.receiveShadow = true;
+                }
+            });
+
+            currentModelGroup = group;
+            scene.add(group);
+
+            controls.target.set(0, 0, 0);
+            camera.position.set(0, 1.5, 4);
+            controls.update();
+
+            setTimeout(() => { controls.autoRotate = true; }, 500);
+        },
+        undefined,
+        (err) => {
+            console.error('Failed to load:', model.file, err);
+            modelLabel.textContent = 'Error loading ' + model.name;
+            setTimeout(() => { controls.autoRotate = true; }, 500);
+        }
+    );
+}
+
+init();
+if (MODELS.length > 0) {
+    setTimeout(() => loadModel(0), 100);
+}
+</script>
+</body>
+</html>

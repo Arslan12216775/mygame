@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Инструкция — 3D Model Catalog</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f0f1a; color: #e0e0e0; min-height: 100vh; }
+.container { max-width: 800px; margin: 0 auto; padding: 40px 20px 80px; }
+h1 { font-size: 28px; color: #fff; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+h1 a { font-size: 14px; color: #6666aa; text-decoration: none; font-weight: normal; }
+h1 a:hover { color: #8888cc; }
+h2 { font-size: 20px; color: #ccccee; margin: 32px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #2a2a4a; }
+h3 { font-size: 16px; color: #aaaacc; margin: 20px 0 8px; }
+p { line-height: 1.7; margin-bottom: 12px; color: #c0c0d0; }
+ul, ol { margin: 8px 0 16px 24px; }
+li { line-height: 1.7; margin-bottom: 4px; color: #c0c0d0; }
+code { background: #1a1a30; padding: 2px 8px; border-radius: 4px; font-size: 13px; color: #aaccff; }
+pre { background: #12122a; border: 1px solid #2a2a4a; border-radius: 8px; padding: 16px; overflow-x: auto; font-size: 13px; margin: 12px 0; color: #aabbdd; }
+kbd { background: #2a2a4a; border: 1px solid #3a3a5a; border-radius: 4px; padding: 2px 8px; font-size: 12px; color: #e0e0f0; }
+.note { background: #1a1a3a; border-left: 3px solid #5555cc; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.note strong { color: #8888ff; }
+.steps { counter-reset: step; }
+.steps li { list-style: none; counter-increment: step; margin-bottom: 16px; padding-left: 36px; position: relative; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 26px; height: 26px; background: #5555cc; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; color: #fff; }
+.key-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin: 12px 0; }
+.key-grid div { background: #16162a; border: 1px solid #2a2a4a; border-radius: 6px; padding: 10px 14px; font-size: 13px; display: flex; align-items: center; gap: 10px; }
+.key-grid kbd { min-width: 60px; text-align: center; }
+.key-grid .desc { color: #b0b0c8; }
+.files { margin: 12px 0; }
+.file-item { display: flex; align-items: center; padding: 8px 12px; margin: 2px 0; background: #16162a; border-radius: 6px; font-size: 13px; gap: 12px; }
+.file-item .name { color: #aabbdd; font-family: monospace; }
+.file-item .desc { color: #8888aa; }
+.file-item .size { color: #555577; margin-left: auto; font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>Инструкция <a href="catalog.html">← Назад к каталогу</a></h1>
+    <p style="color:#8888aa;font-size:14px;">3D Model Catalog — просмотрщик моделей из набора Kenney</p>
+
+    <h2>🚀 Запуск</h2>
+    <ol class="steps">
+        <li>
+            <strong>Откройте терминал</strong> (PowerShell, CMD или Git Bash)
+        </li>
+        <li>
+            <strong>Запустите сервер:</strong>
+            <pre>node D:\mygame\server.js</pre>
+            <p>Или просто дважды кликните на <code>start.bat</code> в папке <code>D:\mygame</code> — браузер откроется автоматически.</p>
+        </li>
+        <li>
+            <strong>Откройте браузер:</strong>
+            <pre>http://localhost:3000</pre>
+            <p>Вы увидите главную страницу каталога со списком наборов.</p>
+        </li>
+    </ol>
+
+    <div class="note">
+        <strong>Важно:</strong> Не открывайте .html файлы двойным кликом — Three.js требует HTTP-сервера для загрузки 3D-моделей. Всегда используйте сервер (localhost:3000).
+    </div>
+
+    <h2>🎮 Управление просмотрщиком</h2>
+
+    <h3>Мышь / touch</h3>
+    <div class="key-grid">
+        <div><kbd>Drag</kbd><span class="desc">Вращать модель</span></div>
+        <div><kbd>Scroll</kbd><span class="desc">Приблизить / отдалить</span></div>
+        <div><kbd>Right Click + Drag</kbd><span class="desc">Панорамировать</span></div>
+    </div>
+
+    <h3>Клавиатура</h3>
+    <div class="key-grid">
+        <div><kbd>→</kbd> <kbd>↓</kbd><span class="desc">Следующая модель</span></div>
+        <div><kbd>←</kbd> <kbd>↑</kbd><span class="desc">Предыдущая модель</span></div>
+    </div>
+
+    <h3>Поиск</h3>
+    <p>В боковой панели есть поле поиска — фильтрует модели по названию. Удобно когда в наборе 100+ моделей.</p>
+
+    <h2>📂 Структура набора</h2>
+    <p>Каждый набор (Car Kit, City Kit, Fantasy Town, Mini Golf) находится в отдельной папке <code>D:\asset\kenney_*</code> и содержит:</p>
+    <div class="files">
+        <div class="file-item"><span class="name">Models/GLB format/*.glb</span><span class="desc">3D-модели с текстурами</span><span class="size">~10–200 KB</span></div>
+        <div class="file-item"><span class="name">Models/GLB format/Textures/colormap.png</span><span class="desc">Текстурный атлас (встроен в GLB)</span><span class="size">~9–12 KB</span></div>
+        <div class="file-item"><span class="name">Models/FBX format/*.fbx</span><span class="desc">Модели в формате FBX</span></div>
+        <div class="file-item"><span class="name">Models/OBJ format/*.obj</span><span class="desc">Модели в формате OBJ</span></div>
+        <div class="file-item"><span class="name">Previews/*.png</span><span class="desc">Превью каждой модели</span></div>
+    </div>
+
+    <h2>🎨 Текстуры</h2>
+    <p>Каждый GLB-файл теперь содержит текстуру прямо внутри себя (встроена в бинарник скриптом <code>embed-textures.js</code>).</p>
+    <ul>
+        <li><strong>colormap.png</strong> — единый текстурный атлас для всех моделей набора. Каждая модель через UV-координаты использует свой участок атласа.</li>
+        <li>Текстуры загружаются автоматически — никаких дополнительных действий не требуется.</li>
+        <li>Если нужно перевстроить текстуры (например после замены colormap.png), запустите:<br>
+            <code>node D:\mygame\embed-textures.js</code></li>
+    </ul>
+
+    <div class="note">
+        <strong>Совет:</strong> Если вы замените <code>colormap.png</code> на свою версию, достаточно повторно запустить <code>embed-textures.js</code> — и все модели набора используют новую текстуру.
+    </div>
+
+    <h2>🛠 Использование моделей в своём проекте</h2>
+
+    <h3>Three.js (JavaScript)</h3>
+    <pre>import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const loader = new GLTFLoader();
+loader.load('ambulance.glb', (gltf) => {
+    scene.add(gltf.scene);
+});</pre>
+
+    <h3>Любой 3D-редактор</h3>
+    <p>Модели есть в трёх форматах:</p>
+    <ul>
+        <li><strong>GLB</strong> — готовый бинарный формат для web (Three.js, Babylon.js, WebGL)</li>
+        <li><strong>FBX</strong> — универсальный формат для Blender, Maya, 3ds Max, Unity</li>
+        <li><strong>OBJ</strong> — простой текстовый формат, совместим со всем</li>
+    </ul>
+
+    <h2>📋 Состав каталога</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+        <tr style="border-bottom:1px solid #2a2a4a;">
+            <th style="text-align:left;padding:8px 12px;color:#8888aa;">Набор</th>
+            <th style="text-align:left;padding:8px 12px;color:#8888aa;">Моделей</th>
+            <th style="text-align:left;padding:8px 12px;color:#8888aa;">Описание</th>
+        </tr>
+        <tr style="border-bottom:1px solid #1a1a30;">
+            <td style="padding:8px 12px;">Car Kit</td>
+            <td style="padding:8px 12px;">50</td>
+            <td style="padding:8px 12px;color:#9999bb;">Машины, колёса, обломки</td>
+        </tr>
+        <tr style="border-bottom:1px solid #1a1a30;">
+            <td style="padding:8px 12px;">City Kit — Suburban</td>
+            <td style="padding:8px 12px;">40</td>
+            <td style="padding:8px 12px;color:#9999bb;">Здания, заборы, деревья, дорожки</td>
+        </tr>
+        <tr style="border-bottom:1px solid #1a1a30;">
+            <td style="padding:8px 12px;">Fantasy Town Kit</td>
+            <td style="padding:8px 12px;">167</td>
+            <td style="padding:8px 12px;color:#9999bb;">Стены, крыши, дороги, фонтаны, деревья</td>
+        </tr>
+        <tr>
+            <td style="padding:8px 12px;">Mini Golf Kit</td>
+            <td style="padding:8px 12px;">126</td>
+            <td style="padding:8px 12px;color:#9999bb;">Лунки, рампы, мячи, клюшки, препятствия</td>
+        </tr>
+    </table>
+    <p style="margin-top:8px;font-size:12px;color:#555577;">Всего: 383 модели</p>
+
+    <h2>🔧 Файлы в папке D:\mygame</h2>
+    <div class="files">
+        <div class="file-item"><span class="name">catalog.html</span><span class="desc">Главная страница каталога</span></div>
+        <div class="file-item"><span class="name">car-kit.html</span><span class="desc">Просмотрщик Car Kit</span></div>
+        <div class="file-item"><span class="name">city-kit-suburban.html</span><span class="desc">Просмотрщик City Kit</span></div>
+        <div class="file-item"><span class="name">fantasy-town-kit.html</span><span class="desc">Просмотрщик Fantasy Town</span></div>
+        <div class="file-item"><span class="name">minigolf-kit.html</span><span class="desc">Просмотрщик Mini Golf</span></div>
+        <div class="file-item"><span class="name">server.js</span><span class="desc">HTTP-сервер (Node.js)</span></div>
+        <div class="file-item"><span class="name">start.bat</span><span class="desc">Запуск сервера + открытие браузера</span></div>
+        <div class="file-item"><span class="name">embed-textures.js</span><span class="desc">Скрипт встраивания текстур в GLB</span></div>
+        <div class="file-item"><span class="name">generate-pages.ps1</span><span class="desc">Генератор HTML-страниц</span></div>
+        <div class="file-item"><span class="name">help.html</span><span class="desc">Эта инструкция</span></div>
+    </div>
+
+    <p style="text-align:center;margin-top:60px;font-size:12px;color:#444466;">
+        Модели от <a href="https://kenney.nl/" style="color:#6666aa;text-decoration:none;">Kenney</a> &bull; Сделано с Three.js
+    </p>
+</div>
+</body>
+</html>
